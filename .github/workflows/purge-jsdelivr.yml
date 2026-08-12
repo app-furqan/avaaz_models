@@ -1,0 +1,29 @@
+name: Purge jsDelivr Cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.tar.xz.part-*'
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out model files
+        uses: actions/checkout@v4
+
+      - name: Purge jsDelivr CDN cache for all archive parts
+        run: |
+          REPO="app-furqan/avaaz_models"
+          BRANCH="main"
+          BASE_URL="https://purge.jsdelivr.net/gh/${REPO}@${BRANCH}"
+
+          find . -type f -name '*.tar.xz.part-*' -print0 | while IFS= read -r -d '' FILE; do
+            FILE="${FILE#./}"
+            URL="${BASE_URL}/${FILE}"
+            echo "Purging: ${URL}"
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${URL}")
+            echo "  -> HTTP ${HTTP_STATUS}"
+          done
