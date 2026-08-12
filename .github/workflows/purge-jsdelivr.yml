@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - '**/*.tar.xz.part-*'
+      - 'espeak-ng-data/*.tar.gz'
+      - 'g2p/*.json.gz'
 
 jobs:
   purge:
@@ -14,13 +16,13 @@ jobs:
       - name: Check out model files
         uses: actions/checkout@v4
 
-      - name: Purge jsDelivr CDN cache for all archive parts
+      - name: Purge jsDelivr CDN cache for compressed assets
         run: |
           REPO="app-furqan/avaaz_models"
           BRANCH="main"
           BASE_URL="https://purge.jsdelivr.net/gh/${REPO}@${BRANCH}"
 
-          find . -type f -name '*.tar.xz.part-*' -print0 | while IFS= read -r -d '' FILE; do
+          find . -type f \( -name '*.tar.xz.part-*' -o -name '*.tar.gz' -o -name '*.json.gz' \) -print0 | while IFS= read -r -d '' FILE; do
             FILE="${FILE#./}"
             URL="${BASE_URL}/${FILE}"
             echo "Purging: ${URL}"
