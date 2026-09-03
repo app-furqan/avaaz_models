@@ -78,4 +78,3 @@ extracting this tar archive).
   to `frontend.model.ort` (it's a zero-input graph with no per-call data),
   so consuming apps extract those once and ship them directly rather than
   downloading and running that graph on every load.
-- Renamed the model directory (was `tiny-streaming-ar`).
