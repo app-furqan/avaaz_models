@@ -34,7 +34,7 @@ them (see below) reconstructs the exact original archive byte-for-byte.
 
    ```bash
    sha256sum model.tar.xz
-   # expect: f29b32476657adce800055d8f6405f3eb191de2177c7e6fb7074bf143233834e
+   # expect: bf0328d715a9efc4cf94596b396f3aae91a8a81e6e1942e402d724e5c94b4c21
    ```
 
 4. Extract it:
@@ -43,18 +43,18 @@ them (see below) reconstructs the exact original archive byte-for-byte.
    tar xf model.tar.xz
    ```
 
-   This produces a `tiny-streaming-ar/` directory containing the model
+   This produces an `ar-streaming-compact/` directory containing the model
    files listed below.
 
 ## Checksums
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `model.tar.xz.part000` | 19,000,000 B | `b077bb1ae2ba2d8510739ccf8356f84f30e99abae83e76ce57149d437d974161` |
-| `model.tar.xz.part001` | 8,337,652 B | `d3cb44bf7af63baf11826b4b2cee860644c52f3a62a26ac7c63b5a8fe568c1c3` |
-| `model.tar.xz` (reassembled) | 27,337,652 B | `f29b32476657adce800055d8f6405f3eb191de2177c7e6fb7074bf143233834e` |
+| `model.tar.xz.part000` | 19,000,000 B | `dc697dd4c5df8499caa38f767170815f363a3c2bf12f26d0c4fad8b76867777d` |
+| `model.tar.xz.part001` | 6,675,056 B | `52b9288c7eb0b8fef335752e46043421649ffb2a76fc99104627fa1746759e2e` |
+| `model.tar.xz` (reassembled) | 25,675,056 B | `bf0328d715a9efc4cf94596b396f3aae91a8a81e6e1942e402d724e5c94b4c21` |
 
-## Contents of `tiny-streaming-ar/` after extraction
+## Contents of `ar-streaming-compact/` after extraction
 
 | File | Size | SHA-256 |
 |---|---|---|
@@ -63,7 +63,6 @@ them (see below) reconstructs the exact original archive byte-for-byte.
 | `decoder_kv.ort` | 19,717,336 B | `5c9a2bf2d9fc543fd4596b3ab4ab8d09f791aac5682eb1379fd8d59e34237db0` |
 | `encoder.ort` | 7,772,792 B | `6785ca9932d59265375249a8f3bc62f8333fb4dee6ab7db8dfd6f1daef66f59e` |
 | `frontend.model.ort` | 23,176 B | `04c552e66efe3f7206d0a69779864f93bf3cfaf2fa595c9ce5101c8e3854a414` |
-| `frontend.weights.ort` | 2,093,280 B | `6cc4d70efffe757452996574d11065e7dac6a7ff0a9be3e2fec1d0266b062b0e` |
 | `streaming_config.json` | 509 B | `d31afd7c2dd5ee9ae3fa232312c5b42cb3e4fe1c6e9c53d885f2bea63023790a` |
 | `tokenizer.bin` | 135,726 B | `3acea39a89cdf44fa11f10bfdd7d05d9015d901999f8c8fa18988f19dcc6b267` |
 | `manifest.json` | -- | machine-readable copy of the size/checksum table above |
@@ -72,3 +71,11 @@ them (see below) reconstructs the exact original archive byte-for-byte.
 an app to fetch once and use to drive its own download + integrity check
 of the individual model files (as an alternative to downloading and
 extracting this tar archive).
+
+## Changes from the previous package
+
+- Dropped `frontend.weights.ort`: it only ever supplied 3 constant tensors
+  to `frontend.model.ort` (it's a zero-input graph with no per-call data),
+  so consuming apps extract those once and ship them directly rather than
+  downloading and running that graph on every load.
+- Renamed the model directory (was `tiny-streaming-ar`).
